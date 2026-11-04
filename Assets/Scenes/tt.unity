@@ -152,9 +152,9 @@ MonoBehaviour:
   player: {fileID: 1232117225}
   spawnCamera: {fileID: 1132198730}
   hud: {fileID: 1132198732}
-  spawnInterval: 2
+  spawnInterval: 6
   maxEnemies: 10
-  minPlayerDistance: 6
+  minPlayerDistance: 4
 --- !u!4 &607232170
 Transform:
   m_ObjectHideFlags: 0
@@ -529,7 +529,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
-  m_Color: {r: 1, g: 0, b: 0, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
