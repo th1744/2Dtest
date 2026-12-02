@@ -19,11 +19,32 @@ namespace ShootingPractice
         private float animationTimer;
         private int animationFrame;
         private int animationDirection;
+        private float nextTouchShot;
+        private Transform follower;
+        private Sprite powerBullet;
+        private Sprite followerBullet;
+
+        public Vector2 TouchMovement { get; set; }
+        public bool TouchFire { get; set; }
+        public int PowerLevel { get; private set; }
+
+        public void UpgradeWeapon(Sprite sprite)
+        {
+            powerBullet = sprite;
+            PowerLevel = Mathf.Min(PowerLevel + 1, 3);
+        }
+
+        public void AttachFollower(Transform drone, Sprite sprite)
+        {
+            follower = drone;
+            followerBullet = sprite;
+        }
 
         private void Update()
         {
-            Vector2 moveDirection = Vector2.zero;
+            Vector2 moveDirection = TouchMovement;
             Keyboard keyboard = Keyboard.current;
+            bool keyboardShot = false;
 
             if (keyboard != null)
             {
@@ -36,11 +57,16 @@ namespace ShootingPractice
                 if (keyboard.dKey.isPressed)
                     moveDirection.x += 1f;
 
-                if (keyboard.spaceKey.wasPressedThisFrame)
-                    Shoot();
+                keyboardShot = keyboard.spaceKey.wasPressedThisFrame;
             }
 
-            moveDirection = moveDirection.normalized;
+            if (Time.timeScale > 0f && (keyboardShot || (TouchFire && Time.time >= nextTouchShot)))
+            {
+                Shoot();
+                nextTouchShot = Time.time + 0.16f;
+            }
+
+            moveDirection = Vector2.ClampMagnitude(moveDirection, 1f);
             transform.position += (Vector3)(moveDirection * moveSpeed * Time.deltaTime);
 
             ClampToCamera();
@@ -56,6 +82,19 @@ namespace ShootingPractice
             {
                 Vector3 spawnPosition = muzzleCenter.position + Vector3.up * (0.3f * i);
                 Instantiate(bulletPrefab, spawnPosition, Quaternion.identity);
+            }
+
+            for (int i = 0; i < PowerLevel; i++)
+            {
+                float angle = (i - (PowerLevel - 1) * 0.5f) * 16f;
+                Bullet shot = Instantiate(bulletPrefab, muzzleCenter.position, Quaternion.identity);
+                shot.Configure(Quaternion.Euler(0f, 0f, angle) * Vector2.up, powerBullet);
+            }
+
+            if (follower != null)
+            {
+                Bullet shot = Instantiate(bulletPrefab, follower.position, Quaternion.identity);
+                shot.Configure(Vector2.up, followerBullet, true);
             }
         }
 

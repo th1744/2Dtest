@@ -1,0 +1,7 @@
+{
+  "name": "LectureSources",
+  "autoReferenced": false,
+  "defineConstraints": [
+    "LECTURE_SOURCES_ENABLE_COMPILATION"
+  ]
+}

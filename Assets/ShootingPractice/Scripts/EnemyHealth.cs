@@ -14,6 +14,7 @@ namespace ShootingPractice
         public int CurrentHealth => currentHealth;
         public int MaxHealth => maxHealth;
         public event Action Damaged;
+        public event Action<EnemyHealth> Defeated;
 
         private void Awake()
         {
@@ -42,6 +43,7 @@ namespace ShootingPractice
                 enemyBase.MarkForRemoval();
             if (explosionPrefab != null)
                 Instantiate(explosionPrefab, transform.position, Quaternion.identity);
+            Defeated?.Invoke(this);
             Destroy(gameObject);
         }
     }

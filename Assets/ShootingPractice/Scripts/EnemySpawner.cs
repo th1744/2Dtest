@@ -15,6 +15,7 @@ namespace ShootingPractice
 
         private readonly HashSet<EnemyBase> activeEnemies = new HashSet<EnemyBase>();
         private float spawnTimer;
+        public event System.Action<EnemyHealth> EnemyDefeated;
 
         private void Awake()
         {
@@ -69,7 +70,11 @@ namespace ShootingPractice
             enemy.Removed += HandleEnemyRemoved;
             activeEnemies.Add(enemy);
             enemy.Initialize(playerTransform, targetCamera);
+            if (enemy.TryGetComponent(out EnemyHealth health))
+                health.Defeated += ReportDefeat;
         }
+
+        private void ReportDefeat(EnemyHealth health) => EnemyDefeated?.Invoke(health);
 
         private EnemyBase[] GetAvailablePrefabs()
         {
